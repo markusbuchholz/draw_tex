@@ -14,8 +14,18 @@ It includes many features known from modern sketching tools: hand-drawn sketches
 On Ubuntu you will need to install ```TEX``` packages,
 
 ```bash
-sudo apt install texlive-pictures texlive-latex-base
+sudo apt install nodejs texlive-pictures texlive-latex-base poppler-utils
 ```
+
+### Install as an Ubuntu desktop app
+
+```bash
+./linux/install.sh
+```
+
+DrawTEX then appears in the app grid (press Super and type *DrawTEX*) with its own icon, and you can pin it to the dock. It opens in its own window (Chrome, Chromium, Brave or Edge in app mode; otherwise your default browser), and the local compile server stops when you close the window. You can also start it from a terminal with `drawtex`.
+
+No `sudo` is needed: everything goes into `~/.local`. To remove it run `./linux/install.sh --uninstall`. After `git pull`, run the installer again to update.
 
 ## Run
 

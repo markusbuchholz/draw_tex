@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# DrawTEX launcher: starts the local compile server and opens the app in its own window.
+set -u
+APP_DIR="${DRAWTEX_DIR:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}"
+PORT="${DRAWTEX_PORT:-8765}"
+URL="http://localhost:$PORT"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/drawtex"
+mkdir -p "$DATA"
+
+notify() { command -v notify-send >/dev/null && notify-send -i drawtex "DrawTEX" "$1"; echo "DrawTEX: $1" >&2; }
+
+command -v node >/dev/null || { notify "Node.js is missing. Install it with: sudo apt install nodejs"; exit 1; }
+command -v pdflatex >/dev/null || notify "pdflatex not found - the PDF preview needs: sudo apt install texlive-pictures texlive-latex-base"
+
+running() { curl -fs -o /dev/null "$URL/index.html" 2>/dev/null || (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; }
+
+SERVER_PID=""
+if ! running; then
+  PORT="$PORT" node "$APP_DIR/run_server.js" >"$DATA/server.log" 2>&1 &
+  SERVER_PID=$!
+  for _ in $(seq 50); do running && break; sleep 0.1; done
+  running || { notify "Could not start the server, see $DATA/server.log"; exit 1; }
+fi
+stop_server() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null; }
+trap stop_server EXIT
+
+# Prefer a Chromium-based browser in "app" mode: own window, no tabs or address bar.
+for b in google-chrome google-chrome-stable chromium chromium-browser brave-browser microsoft-edge; do
+  BIN="$(command -v "$b" 2>/dev/null)" || continue
+  case "$BIN" in
+    /snap/*) PROFILE="$HOME/snap/${b%%-*}/common/drawtex-profile" ;;  # snaps can't write hidden dirs
+    *)       PROFILE="$DATA/browser-profile" ;;
+  esac
+  mkdir -p "$PROFILE"
+  # A separate profile makes this a separate process, so it blocks until the window is closed.
+  "$BIN" --app="$URL" --user-data-dir="$PROFILE" --no-first-run --no-default-browser-check \
+         --class=DrawTEX --window-size=1500,950 >/dev/null 2>&1
+  exit 0   # trap stops the server
+done
+
+# Fallback: default browser (Firefox has no app mode). Keep the server running in the background.
+xdg-open "$URL" >/dev/null 2>&1
+trap - EXIT
+[ -n "$SERVER_PID" ] && disown "$SERVER_PID" 2>/dev/null
+exit 0
