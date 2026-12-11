@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DrawTEX
+GenericName=TikZ Diagram Editor
+Comment=Sketch diagrams and turn them into TikZ code for LaTeX
+Exec=drawtex
+Icon=drawtex
+Terminal=false
+Categories=Graphics;VectorGraphics;Office;Education;
+Keywords=tikz;latex;diagram;drawing;sketch;
+StartupWMClass=DrawTEX
