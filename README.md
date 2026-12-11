@@ -27,6 +27,15 @@ DrawTEX then appears in the app grid (press Super and type *DrawTEX*) with its o
 
 No `sudo` is needed: everything goes into `~/.local`. To remove it run `./linux/install.sh --uninstall`. After `git pull`, run the installer again to update.
 
+### Build a .deb package
+
+```bash
+./linux/build-deb.sh 1.0.0                     # creates dist/drawtex_1.0.0_all.deb
+sudo apt install ./dist/drawtex_1.0.0_all.deb  # pulls in Node.js, TeX Live and poppler-utils
+```
+
+The package can be copied to any Ubuntu/Debian machine. Remove it with `sudo apt remove drawtex`.
+
 ## Run
 
 ```bash
